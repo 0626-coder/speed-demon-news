@@ -30,4 +30,70 @@ page:
   headline: Willseys Wonderland
   lede: Our team. Our cars. Our adventures. Straight from the pits.
 
-adventures: []
+adventures:
+  - date: 2026-11-29
+    title: Final Destruction at Tri-State Speedway
+    caption: >
+      Willsey's Outlaw Dragstrip and Speed Demon Racing put in the work — built
+      the car in a day and a half with spare scrap — then headed to Final
+      Destruction at Tri-State Speedway in Pocola, Oklahoma, to have a little
+      fun. A white Chevy Malibu LT, spray-painted Speed Demon Racing and
+      Willsey's, with the pit crew on the trunk: CJ, Marcus, Josh, Brannon,
+      Kim & the boys. Racing for Ricky. Hauled it out, hit the dirt, and
+      watched the campers get wrecked. That's CJ celebrating on the roof at dusk.
+
+
+      Shout-out to AirGas, Dyno and Performance, Les Is More Beef Jerky, JLRE,
+      CM Streetcars, KL Trailers, KL Dumpsters, Vaughn Welding, True Grit Powder
+      Coating, Pro Tint, Red Hulk Racing, Gaines Competition Engines, Brown,
+      Delp, Mel Collier, and Team Haley Bug.
+    tags:
+      - Final Destruction
+      - Tri-State Speedway
+      - Pocola
+      - Speed Demon Racing
+      - Race for Ricky
+    cover: 01-celebration-roof.jpg
+    media:
+      - type: image
+        src: 01-celebration-roof.jpg
+        alt: CJ celebrating on the roof of the Speed Demon Racing car at dusk
+      - type: image
+        src: 02-stock-malibu-shop.jpg
+        alt: Stock white Malibu in the shop, teardown starting
+      - type: image
+        src: 03-hood-up-door.jpg
+        alt: Hood up on the white Malibu, with someone leaning in the door
+      - type: image
+        src: 04-hood-up-dash.jpg
+        alt: Hood up on the Malibu with the dash coming apart
+      - type: image
+        src: 05-stripped-interior.jpg
+        alt: Stripped interior of the Malibu, with the cage bar and racing harness
+      - type: image
+        src: 06-painting-pit-crew.jpg
+        alt: Painting the Pit Crew trunk and the #racing for Ricky roof
+      - type: image
+        src: 07-finished-in-shop.jpg
+        alt: Front of the finished car in the shop, red bumper guard and Willsey's on the hood
+      - type: image
+        src: 08-on-trailer-trees.jpg
+        alt: The Speed Demon Racing Malibu on the trailer, ready to roll, with autumn trees behind it
+      - type: image
+        src: 09-on-trailer-track.jpg
+        alt: The Malibu on the trailer at Tri-State Speedway
+      - type: image
+        src: 10-crew-at-trailer.jpg
+        alt: The crew at the trailer at Tri-State Speedway, including Marcus in the orange shoes
+      - type: image
+        src: 11-pits-cj-marcus.jpg
+        alt: In the pits, CJ in the driver's seat and Marcus in the orange shoes beside the car
+      - type: image
+        src: 12-marcus-walking-car.jpg
+        alt: Marcus walking the car through the pits
+      - type: image
+        src: 13-wrecked-campers.jpg
+        alt: Wrecked campers on the infield at Final Destruction
+      - type: image
+        src: 14-car-in-camper.jpg
+        alt: The car buried in a smashed camper, seen through the fence
