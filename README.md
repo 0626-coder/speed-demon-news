@@ -322,7 +322,9 @@ Second on the homepage, after the Grudge Board.
 
 **NASCAR and IMSA**
 
-Working feeds: Frontstretch, Motorsport.com NASCAR, Crash.net NASCAR, Motorsport.com IMSA, and Sportscar365. Formula 1 and IndyCar categories and their feeds were removed from the site.
+Working feeds: Frontstretch, Motorsport.com NASCAR, Motorsport.com IMSA, and Sportscar365. Formula 1 and IndyCar categories and their feeds were removed from the site. Crash.net NASCAR was later dropped because it is a UK outlet.
+
+The site only publishes American racing news. Mixed outlets (Frontstretch, Sportscar365, eKartingNews, Grudge Races, and the Motorsport.com series feeds) are run through a conservative keyword filter in `feeds.yaml` (`american_news_filter`). Stories clearly about F1, IndyCar, WEC, and other foreign series are dropped. If a US series is also named in the headline, the story is kept. Non-English titles are dropped too.
 
 Headline cards use the title, date, source name, and a short excerpt taken from the feed’s summary/description only. Video cards add a thumbnail and the channel name. Full articles and full videos stay at the source. Every aggregated card links out.
 

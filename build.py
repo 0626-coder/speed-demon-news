@@ -209,6 +209,64 @@ def has_engine_tag(text: str, preset: list[str]) -> bool:
     return bool(ENGINE_RE.search(text or ""))
 
 
+# CJK, Hangul, Hiragana/Katakana, Cyrillic, and Arabic — used to drop
+# non-English spam that sometimes lands in mixed blogs.
+NON_LATIN_RE = re.compile(
+    r"[\u0400-\u04FF\u0600-\u06FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]"
+)
+MULTI_SUB_RE = re.compile(r"\[\s*multi\s*sub\s*\]", re.I)
+
+
+def normalize_match_text(*parts: str) -> str:
+    text = " ".join(p or "" for p in parts)
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = re.sub(r"[`\u2018\u2019']", "", text)
+    text = re.sub(r"[-_/.]+", " ", text.lower())
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def compile_keyword_patterns(keywords: list[str]) -> list[tuple[str, re.Pattern[str]]]:
+    patterns: list[tuple[str, re.Pattern[str]]] = []
+    for raw in keywords or []:
+        phrase = normalize_match_text(str(raw))
+        if not phrase:
+            continue
+        patterns.append((phrase, re.compile(rf"\b{re.escape(phrase)}\b", re.I)))
+    return patterns
+
+
+def non_american_reason(
+    title: str,
+    excerpt: str,
+    url: str,
+    drop_patterns: list[tuple[str, re.Pattern[str]]],
+    keep_patterns: list[tuple[str, re.Pattern[str]]],
+    drop_non_latin: bool,
+) -> str | None:
+    """Return a short reason if the story should be dropped, else None.
+
+    Conservative: a US-series keyword in the title or excerpt keeps the story,
+    so a NASCAR piece that mentions an ex-F1 driver still gets through.
+    Keep-keywords are not matched against the URL, because some outlets put
+    their section name (for example /grudge-racing/) on every link.
+    """
+    if drop_non_latin and title and NON_LATIN_RE.search(title):
+        return "non-English title"
+    if title and MULTI_SUB_RE.search(title):
+        return "non-English title"
+    headline = normalize_match_text(title, excerpt)
+    blob = normalize_match_text(title, excerpt, url)
+    if not blob:
+        return None
+    if headline and any(p.search(headline) for _, p in keep_patterns):
+        return None
+    for keyword, pattern in drop_patterns:
+        if pattern.search(blob):
+            return keyword
+    return None
+
+
 def fetch_bytes(url: str) -> bytes:
     req = urllib.request.Request(
         url,
@@ -418,6 +476,13 @@ class SiteBuilder:
         self.env.globals["category_slug"] = self.category_slug
         self.failed: list[tuple[str, str]] = []
         self.feed_counts: list[tuple[str, int]] = []
+        filter_cfg = feeds_cfg.get("american_news_filter") or {}
+        self.american_filter_enabled = bool(filter_cfg.get("enabled", False))
+        self.drop_non_latin_titles = bool(filter_cfg.get("drop_non_latin_titles", True))
+        self.intl_drop_patterns = compile_keyword_patterns(filter_cfg.get("international_keywords") or [])
+        self.us_keep_patterns = compile_keyword_patterns(filter_cfg.get("us_keep_keywords") or [])
+        self.filtered_counts: list[tuple[str, int]] = []
+        self.filtered_total = 0
 
     def _resolve_base(self, prod: bool, force_local: bool) -> None:
         """Local preview is the default so plain ./build.sh keeps working.
@@ -540,14 +605,30 @@ class SiteBuilder:
                     continue
                 cap = int(cfg.get("max_items") or self.site.get("feed_max_items_default", 10))
                 count = 0
+                filtered = 0
                 rematch = bool(cfg.get("rematch_category"))
                 preset_tags = list(cfg.get("tags") or [])
-                for entry in entries[:cap]:
+                for entry in entries:
+                    if count >= cap:
+                        break
                     title = strip_html(entry.get("title") or "").strip()
                     link = entry_link(entry)
                     if not title or not link:
                         continue
                     excerpt = entry_excerpt(entry, self.excerpt_chars)
+                    if self.american_filter_enabled:
+                        reason = non_american_reason(
+                            title,
+                            excerpt,
+                            link,
+                            self.intl_drop_patterns,
+                            self.us_keep_patterns,
+                            self.drop_non_latin_titles,
+                        )
+                        if reason:
+                            filtered += 1
+                            print(f"  FILTER {name}: {title} ({reason})")
+                            continue
                     text = f"{title} {excerpt}"
                     category = detect_category(text, cfg["category"], rematch)
                     tags = list(preset_tags)
@@ -575,7 +656,12 @@ class SiteBuilder:
                     )
                     count += 1
                 self.feed_counts.append((name, count))
-                print(f"  OK    {name}: {count} item(s)")
+                self.filtered_counts.append((name, filtered))
+                if filtered:
+                    self.filtered_total += filtered
+                    print(f"  OK    {name}: {count} item(s), {filtered} non-US filtered")
+                else:
+                    print(f"  OK    {name}: {count} item(s)")
         return items
 
     def collect_posts(self) -> list[dict]:
@@ -1547,6 +1633,8 @@ class SiteBuilder:
             "headline_count": len(combined),
             "feed_items": len(feed_items),
             "original_posts": len(posts),
+            "filtered_non_us": self.filtered_total,
+            "filtered": [{"name": n, "items": c} for n, c in sorted(self.filtered_counts) if c],
             "feeds": [{"name": n, "items": c} for n, c in sorted(self.feed_counts)],
             "failed": [{"name": n, "error": e} for n, e in self.failed],
         }
@@ -1557,6 +1645,8 @@ class SiteBuilder:
         print(f"Built {len(combined)} headline(s) "
               f"({len(feed_items)} from feeds, {len(posts)} original) "
               f"in {elapsed:.1f}s → {self.outdir}")
+        if self.filtered_total:
+            print(f"Filtered {self.filtered_total} non-US headline(s).")
         if self.failed:
             print(f"{len(self.failed)} feed(s) failed this run:")
             for name, err in self.failed:

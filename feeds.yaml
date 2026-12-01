@@ -85,6 +85,110 @@ dirt_classes:
   - id: kart
     name: Karts
 
+# Drop clearly non-US racing stories from mixed feeds (F1, IndyCar, WEC, and
+# similar). If a US series is also named in the same headline, keep the story.
+american_news_filter:
+  enabled: true
+  drop_non_latin_titles: true
+  international_keywords:
+    - formula 1
+    - formula one
+    - formula 2
+    - formula 3
+    - formula e
+    - formula fanatics
+    - f1
+    - grand prix
+    - indycar
+    - indy car
+    - indy 500
+    - indy 500s
+    - indianapolis 500
+    - indy nxt
+    - indy lights
+    - motogp
+    - moto gp
+    - moto2
+    - moto3
+    - moto e
+    - world superbike
+    - worldsbk
+    - world rally championship
+    - wrc
+    - rally1
+    - world endurance championship
+    - wec
+    - fia wec
+    - european le mans
+    - asian le mans
+    - elms
+    - 24 hours of le mans
+    - 24 heures du mans
+    - british touring car
+    - btcc
+    - v8 supercars
+    - repco supercars
+    - supercars championship
+    - dtm
+    - super gt
+    - super formula
+    - wtcr
+    - tcr europe
+    - tcr world
+    - gt world challenge europe
+    - gt world challenge australia
+    - gtwc europe
+    - world challenge europe
+    - 24 hours of spa
+    - spa francorchamps
+    - australian gt
+    - british gt
+    - wsk
+    - fia karting
+    - cik fia
+    - extreme e
+    - extreme h
+    - nurburgring
+    - isle of man tt
+  us_keep_keywords:
+    - nascar
+    - xfinity
+    - craftsman truck
+    - oreilly series
+    - o reilly series
+    - arca
+    - weathertech
+    - imsa
+    - michelin pilot
+    - michelin endurance
+    - rolex 24
+    - 24 hours of daytona
+    - petit le mans
+    - 12 hours of sebring
+    - nhra
+    - pdra
+    - ihra
+    - no prep
+    - world of outlaws
+    - dirtcar
+    - usac
+    - lucas oil
+    - late model
+    - sprint car
+    - imca
+    - street outlaws
+    - skusa
+    - superkarts usa
+    - briggs 206
+    - grudge race
+    - grudge racing
+    - drag racing
+    - funny car
+    - top fuel
+    - pro stock
+    - snowball derby
+    - cup series
+
 feeds:
   # --- Drag Racing / NHRA (featured) ---
   - name: Drag Illustrated
@@ -238,11 +342,6 @@ feeds:
     rematch_category: true
   - name: Motorsport.com NASCAR
     url: https://www.motorsport.com/rss/category/nascar/news/
-    category: nascar
-    enabled: true
-    max_items: 10
-  - name: Crash.net NASCAR
-    url: https://www.crash.net/rss/nascar
     category: nascar
     enabled: true
     max_items: 10
